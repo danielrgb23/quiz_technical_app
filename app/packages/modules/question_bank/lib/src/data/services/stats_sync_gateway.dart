@@ -39,8 +39,7 @@ class StatsSyncGatewayImpl implements StatsSyncGateway {
             payloadJson: jsonEncode({
               'xpTotal': xpTotal,
               'streakDays': streakDays,
-              'streakLastCompletedAt': streakLastCompletedAt
-                  ?.toIso8601String(),
+              'streakLastCompletedAt': streakLastCompletedAt?.toIso8601String(),
             }),
             createdAt: DateTime.now(),
           ),

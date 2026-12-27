@@ -14,8 +14,9 @@ class AppLogger {
         errorMethodCount: 5,
         lineLength: 80,
       ),
-      level:
-          EnvConfig.isProd ? logger_pkg.Level.warning : logger_pkg.Level.debug,
+      level: EnvConfig.isProd
+          ? logger_pkg.Level.warning
+          : logger_pkg.Level.debug,
       output: extraOutput == null
           ? null
           : logger_pkg.MultiOutput([logger_pkg.ConsoleOutput(), extraOutput]),
