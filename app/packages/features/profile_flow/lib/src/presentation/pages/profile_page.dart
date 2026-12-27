@@ -28,6 +28,13 @@ class ProfilePage extends StatelessWidget {
     unawaited(context.read<ProfileCubit>().updateAvatar(File(picked.path)));
   }
 
+  Future<void> _editProfile(BuildContext context) async {
+    await context.router.pushPath(AppRoutes.editProfile);
+    if (context.mounted) {
+      unawaited(context.read<ProfileCubit>().loadProfile());
+    }
+  }
+
   Future<void> _confirmLogout(BuildContext context) async {
     final l10n = ProfileLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
@@ -144,7 +151,7 @@ class ProfilePage extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodyMedium,
                             textAlign: TextAlign.center,
                           ),
-                          if (profile.bio != null) ...[
+                          if (profile.bio?.isNotEmpty ?? false) ...[
                             const SizedBox(height: AppSpacing.md),
                             Text(profile.bio!, textAlign: TextAlign.center),
                           ],
@@ -152,8 +159,7 @@ class ProfilePage extends StatelessWidget {
                           DsButton(
                             label: l10n.editProfile,
                             variant: DsButtonVariant.outlined,
-                            onPressed: () =>
-                                context.router.pushPath(AppRoutes.editProfile),
+                            onPressed: () => _editProfile(context),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           DsButton(
