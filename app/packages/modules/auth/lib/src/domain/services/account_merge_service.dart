@@ -24,6 +24,12 @@ abstract class AccountMergeService {
   /// credential is already in hand (from [AccountExistsFailure]), so this
   /// just finishes signing in and merges — no re-auth needed.
   Future<Result<User>> completeMerge(AccountExistsFailure failure);
+
+  /// Runs [login] when there is NO guest session (fresh install, or signing
+  /// in again after a logout) and brings the account's remote progress to
+  /// this device. Without it the next finished session would upload the empty
+  /// local XP/streak over what the account already had.
+  Future<Result<User>> loginAndRestore(Future<Result<User>> Function() login);
 }
 
 @LazySingleton(as: AccountMergeService)
@@ -41,4 +47,9 @@ class DefaultAccountMergeService implements AccountMergeService {
   @override
   Future<Result<User>> completeMerge(AccountExistsFailure failure) =>
       _repository.signInWithFailedCredential(failure);
+
+  @override
+  Future<Result<User>> loginAndRestore(
+    Future<Result<User>> Function() login,
+  ) => login();
 }

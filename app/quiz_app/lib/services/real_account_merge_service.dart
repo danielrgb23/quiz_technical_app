@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:auth_module/auth_module.dart';
 import 'package:core/core.dart';
 import 'package:question_bank_module/question_bank.dart';
@@ -45,11 +47,20 @@ class RealAccountMergeService implements AccountMergeService {
   Future<Result<User>> completeMerge(AccountExistsFailure failure) =>
       _mergeAround(() => _authRepository.signInWithFailedCredential(failure));
 
+  /// No guest session here, so whatever is on the device may well be a copy
+  /// of this same account's history (logout keeps local data): take the
+  /// larger XP instead of the sum, or logging out and in would double it.
+  @override
+  Future<Result<User>> loginAndRestore(
+    Future<Result<User>> Function() login,
+  ) => _mergeAround(login, combineXp: max);
+
   /// Snapshots local progress, runs [doLogin], and if it succeeds merges
   /// the snapshot into whatever account was just signed into.
   Future<Result<User>> _mergeAround(
-    Future<Result<User>> Function() doLogin,
-  ) async {
+    Future<Result<User>> Function() doLogin, {
+    int Function(int local, int remote) combineXp = _sum,
+  }) async {
     final localProgress =
         (await _progressRepository.getAll()).dataOrNull ?? const [];
     final localStats = await _getRawLocalStats();
@@ -66,7 +77,7 @@ class RealAccountMergeService implements AccountMergeService {
       final streak = _newerStreakWins(localStats, remote);
       await _setRawLocalStats(
         RawLocalStats(
-          xpTotal: localStats.xpTotal + remote.xpTotal,
+          xpTotal: combineXp(localStats.xpTotal, remote.xpTotal),
           streakDays: streak.streakDays,
           streakLastCompletedAt: streak.streakLastCompletedAt,
         ),
@@ -84,6 +95,8 @@ class RealAccountMergeService implements AccountMergeService {
 
     return loginResult;
   }
+
+  static int _sum(int local, int remote) => local + remote;
 
   Future<void> _mergePerQuestion(
     List<QuestionProgress> local,
