@@ -19,7 +19,7 @@ version: 0.1.0
 
 environment:
   sdk: ^3.10.0
-  flutter: ">=3.38.0"
+  flutter: ">=3.47.0"
 
 resolution: workspace
 
@@ -272,7 +272,7 @@ workspace:
 
 ```bash
 make bootstrap
-cd packages/modules/orders && dart run build_runner build --delete-conflicting-outputs
+cd packages/modules/orders && dart run build_runner build
 ```
 
 ## Step 13: Integrate into the App

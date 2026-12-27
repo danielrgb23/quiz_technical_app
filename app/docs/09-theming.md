@@ -46,7 +46,7 @@ Theme.of(context).textTheme.headlineMedium
 Uses the design system theme directly:
 
 ```dart
-// apps/app_boilerplate/lib/theme/app_theme.dart
+// quiz_app/lib/theme/app_theme.dart
 class BoilerplateTheme {
   static ThemeData get light => AppTheme.light;
   static ThemeData get dark => AppTheme.dark;

@@ -4,7 +4,10 @@ import 'analytics_service.dart';
 /// outside stg/prod (see openspec firebase-integration spec).
 class FakeAnalyticsService implements AnalyticsService {
   @override
-  Future<void> logEvent(String name, {Map<String, dynamic>? parameters}) async {}
+  Future<void> logEvent(
+    String name, {
+    Map<String, dynamic>? parameters,
+  }) async {}
 
   @override
   Future<void> setUserId(String? userId) async {}

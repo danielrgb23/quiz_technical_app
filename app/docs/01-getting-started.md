@@ -4,9 +4,9 @@
 
 | Tool | Version | Install |
 |---|---|---|
-| Flutter SDK | 3.38+ | [flutter.dev](https://flutter.dev/docs/get-started/install) |
-| Dart SDK | 3.10+ | Included with Flutter |
-| Melos | 7+ | `dart pub global activate melos` |
+| Flutter SDK | 3.50.4 (`.fvmrc`) | [flutter.dev](https://flutter.dev/docs/get-started/install) |
+| Dart SDK | 3.14.4 | Included with Flutter |
+| Melos | 6.3.3 | Activated by `make setup` |
 | Xcode | 16+ | App Store (macOS, for iOS builds) |
 | Android Studio | Latest | [developer.android.com](https://developer.android.com/studio) |
 
@@ -15,8 +15,8 @@
 ### 1. Clone the Repository
 
 ```bash
-git clone git@github.com:prodevcom/flutter-mono-repo.git
-cd flutter-mono-repo
+git clone https://github.com/danielrgb23/quiz_technical_app.git
+cd quiz_technical_app/app
 ```
 
 ### 2. Run Setup
@@ -28,16 +28,15 @@ make setup
 This single command will:
 1. Install Melos globally
 2. Resolve all workspace dependencies (`flutter pub get`)
-3. Run `build_runner` in all packages (generates Freezed models, injectable DI, auto_route, JSON serialization)
-4. Generate localization files (`flutter gen-l10n`)
+3. Create a placeholder `firebase_options.dart` if the real one is missing
+4. Run `build_runner` in all packages, dependencies first (generates Freezed models, injectable DI, auto_route, JSON serialization)
+5. Generate localization files (`flutter gen-l10n`)
 
 ### 3. Run the App
 
 ```bash
 # Terminal
-make run-boilerplate-dev
-
-# Or via VS Code: F5 → select "Boilerplate (Dev)"
+make run-quiz-dev
 ```
 
 The **dev** flavor uses fake data sources, so no backend API is needed.
@@ -45,8 +44,8 @@ The **dev** flavor uses fake data sources, so no backend API is needed.
 ## Project Overview
 
 ```
-MonoApp/
-├── apps/                   # Runnable Flutter applications
+app/
+├── quiz_app/               # The app: entry points, DI, routes
 ├── packages/
 │   ├── core/               # Foundation (all packages depend on this)
 │   ├── design_system/      # UI components

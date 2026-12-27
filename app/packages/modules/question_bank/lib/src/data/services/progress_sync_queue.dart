@@ -35,48 +35,73 @@ class ProgressSyncQueue {
   final ConnectivityProvider _connectivity;
 
   StreamSubscription<bool>? _subscription;
+  StreamSubscription<void>? _writesSubscription;
   bool _draining = false;
+  bool _drainAgain = false;
 
-  /// Começa a observar conectividade e tenta drenar imediatamente.
+  /// Começa a observar conectividade e novas escritas, e tenta drenar
+  /// imediatamente. Sem observar as escritas, o que era respondido com o app
+  /// já online só subia na próxima troca de rede ou no próximo boot.
   void start() {
     _subscription ??= _connectivity.onStatusChanged.listen((online) {
       if (online) unawaited(drain());
     });
+    _writesSubscription ??= _db
+        .tableUpdates(
+          TableUpdateQuery.onTable(
+            _db.pendingSync,
+            limitUpdateKind: UpdateKind.insert,
+          ),
+        )
+        .listen((_) => unawaited(drain()));
     unawaited(drain());
   }
 
   void stop() {
     _subscription?.cancel();
     _subscription = null;
+    _writesSubscription?.cancel();
+    _writesSubscription = null;
   }
 
   /// Envia itens pendentes em ordem; para no primeiro erro (retry depois).
-  /// Retorna quantos itens foram sincronizados.
+  /// Retorna quantos itens foram sincronizados. Chamadas concorrentes não
+  /// duplicam envios: a segunda só pede uma nova passada à que está rodando.
   Future<int> drain() async {
-    if (_draining) return 0;
-    if (!await _connectivity.isOnline) return 0;
+    if (_draining) {
+      _drainAgain = true;
+      return 0;
+    }
+    // Antes de qualquer await: com o flag marcado só depois de consultar a
+    // rede, duas chamadas simultâneas passavam e enviavam cada item em dobro.
     _draining = true;
     var synced = 0;
     try {
-      final items = await (_db.select(
-        _db.pendingSync,
-      )..orderBy([(p) => OrderingTerm.asc(p.id)])).get();
-      for (final item in items) {
-        try {
-          await _syncOne(item);
-          await (_db.delete(
-            _db.pendingSync,
-          )..where((p) => p.id.equals(item.id))).go();
-          synced++;
-        } catch (e) {
-          AppLogger.warning(
-            'sync falhou (item ${item.id}, type ${item.type}) — '
-            'retry depois: $e',
-            tag: 'ProgressSync',
-          );
-          break;
+      if (!await _connectivity.isOnline) return 0;
+      var failed = false;
+      do {
+        _drainAgain = false;
+        final items = await (_db.select(
+          _db.pendingSync,
+        )..orderBy([(p) => OrderingTerm.asc(p.id)])).get();
+        for (final item in items) {
+          try {
+            await _syncOne(item);
+            await (_db.delete(
+              _db.pendingSync,
+            )..where((p) => p.id.equals(item.id))).go();
+            synced++;
+          } catch (e) {
+            AppLogger.warning(
+              'sync falhou (item ${item.id}, type ${item.type}) — '
+              'retry depois: $e',
+              tag: 'ProgressSync',
+            );
+            failed = true;
+            break;
+          }
         }
-      }
+      } while (_drainAgain && !failed);
     } finally {
       _draining = false;
     }

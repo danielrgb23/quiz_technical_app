@@ -5,10 +5,10 @@ import 'package:auth_module/auth_module.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 import '../../l10n/generated/profile_localizations.dart';
@@ -26,6 +26,13 @@ class ProfilePage extends StatelessWidget {
     );
     if (picked == null || !context.mounted) return;
     unawaited(context.read<ProfileCubit>().updateAvatar(File(picked.path)));
+  }
+
+  Future<void> _editProfile(BuildContext context) async {
+    await context.router.pushPath(AppRoutes.editProfile);
+    if (context.mounted) {
+      unawaited(context.read<ProfileCubit>().loadProfile());
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
@@ -144,7 +151,7 @@ class ProfilePage extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodyMedium,
                             textAlign: TextAlign.center,
                           ),
-                          if (profile.bio != null) ...[
+                          if (profile.bio?.isNotEmpty ?? false) ...[
                             const SizedBox(height: AppSpacing.md),
                             Text(profile.bio!, textAlign: TextAlign.center),
                           ],
@@ -152,8 +159,7 @@ class ProfilePage extends StatelessWidget {
                           DsButton(
                             label: l10n.editProfile,
                             variant: DsButtonVariant.outlined,
-                            onPressed: () =>
-                                context.router.pushPath(AppRoutes.editProfile),
+                            onPressed: () => _editProfile(context),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           DsButton(

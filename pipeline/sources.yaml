@@ -18,6 +18,7 @@ sources:
     repo: onthecodepath/iOS-Interview-Questions
     files: [README.md]
     topic_default: ios
+    # A confirmar: MIT não foi encontrada no repo de origem (THIRD_PARTY_NOTICES.md).
     license: MIT
     parser: headings
     min_expected_pairs: 20
@@ -25,6 +26,7 @@ sources:
     repo: weeeBox/mobile-system-design
     files: [README.md]
     topic_default: system_design
+    # A confirmar: MIT não foi encontrada no repo de origem (THIRD_PARTY_NOTICES.md).
     license: MIT
     parser: headings
     min_expected_pairs: 5

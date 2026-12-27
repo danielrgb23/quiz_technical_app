@@ -1,11 +1,14 @@
-.PHONY: setup bootstrap gen l10n analyze test format clean all run-quiz-dev run-quiz-stg ci help
+.PHONY: setup firebase-stub bootstrap gen l10n analyze test format clean all run-quiz-dev run-quiz-stg ci help
 
 MAKE := make
 
-# Run melos via `flutter pub run` to use Flutter's bundled Dart SDK.
-# The standalone dart SDK in PATH can't resolve Flutter packages.
+# Run melos through Flutter's bundled Dart SDK: a standalone dart SDK in PATH
+# can't resolve Flutter packages. It has to be the globally activated melos
+# (`make setup` does it): started from the workspace's own dependency it aborts
+# with "Could not find global installation of melos".
 # --no-select skips the interactive package selection prompt.
-MELOS := flutter pub run melos
+MELOS_VERSION := 6.3.3
+MELOS := flutter pub global run melos
 
 # ============================================================================
 # MonoApp - Developer Makefile
@@ -15,10 +18,15 @@ MELOS := flutter pub run melos
 
 setup: ## First-time setup: bootstrap workspace dependencies
 	@echo "=> Bootstrapping workspace..."
+	flutter pub global activate melos $(MELOS_VERSION)
 	flutter pub get
+	@$(MAKE) firebase-stub
 	@$(MAKE) gen
 	@$(MAKE) l10n
 	@echo "=> Done! Run 'make run-quiz-dev' to start the app."
+
+firebase-stub: ## Create a placeholder firebase_options.dart if the real one is missing
+	@test -f quiz_app/lib/firebase_options.dart || cp quiz_app/lib/firebase_options.example.dart quiz_app/lib/firebase_options.dart
 
 bootstrap: ## Resolve all workspace dependencies
 	flutter pub get
@@ -48,8 +56,8 @@ test: ## Run tests in all packages
 format: ## Format all Dart files
 	dart format .
 
-format-check: ## Check formatting without modifying files
-	dart format --set-exit-if-changed .
+format-check: ## Check formatting of versioned files (generated code is ignored)
+	dart format --output=none --set-exit-if-changed $$(git ls-files '*.dart')
 
 ci: analyze format-check test ## Run full CI pipeline (analyze + format check + test)
 
@@ -69,6 +77,9 @@ run-quiz-dev-ios: ## Run quiz_app dev on iOS (sem flavor scheme)
 	@cd quiz_app && flutter run --dart-define-from-file=env/dev.json
 
 ## Build Apps ---------------------------------------------------------------
+
+build-quiz-apk-debug: ## Build debug APK for quiz_app (dev) - no secrets needed, used by CI
+	@cd quiz_app && flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json
 
 build-quiz-apk-dev: ## Build APK for quiz_app (dev)
 	@cd quiz_app && flutter build apk --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json

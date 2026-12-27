@@ -24,7 +24,7 @@ Running `build_runner` generates `auth_module_di.module.dart` which contains an 
 The app wires all micro-packages together and registers dev overrides:
 
 ```dart
-// apps/app_boilerplate/lib/di/injection.dart
+// quiz_app/lib/di/injection.dart
 final getIt = GetIt.instance;
 
 @InjectableInit(

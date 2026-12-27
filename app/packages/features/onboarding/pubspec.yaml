@@ -5,7 +5,7 @@ version: 0.1.0
 
 environment:
   sdk: ^3.10.0
-  flutter: ">=3.38.0"
+  flutter: ">=3.47.0"
 
 resolution: workspace
 
@@ -21,6 +21,7 @@ dependencies:
   auto_route: ^11.0.0
   get_it: ^8.0.3
   injectable: ^2.5.0
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

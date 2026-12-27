@@ -1,8 +1,7 @@
 import 'package:auth_flow/auth_flow.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:home_flow/home_flow.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:onboarding/onboarding.dart';
 import 'package:profile_flow/profile_flow.dart';
 import 'package:quiz_flow/quiz_flow.dart';
@@ -41,9 +40,7 @@ class _AppState extends State<App> {
         ProfileLocalizations.delegate,
         QuizLocalizations.delegate,
         StatsLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       // Idioma do dispositivo quando suportado; fallback para pt (Spec 02).

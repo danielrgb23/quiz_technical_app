@@ -83,7 +83,7 @@ feature/
 └── di/                 # Injectable micro-package config
 ```
 
-### Apps (`apps/*/`)
+### App (`quiz_app/`)
 
 Composition root that wires everything together:
 
@@ -111,7 +111,7 @@ app/
 ## Dependency Graph
 
 ```
-          apps/app_boilerplate · apps/client_*
+                  quiz_app
              /      |       \
       features/*  design_system  shared
          |    \       |           |

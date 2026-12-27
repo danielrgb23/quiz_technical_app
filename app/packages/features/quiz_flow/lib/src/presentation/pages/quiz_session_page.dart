@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:question_bank_module/question_bank.dart';
 import 'package:quiz_module/quiz_module.dart';
 import 'package:shared/shared.dart';
@@ -110,12 +111,25 @@ class _QuizSessionPageState extends State<QuizSessionPage> {
         state is QuizSessionEmpty ||
         state is QuizSessionError;
     final shouldPop = isTerminal ? true : await _confirmAbandon(context);
-    // Unconditional pop: bypasses PopScope's canPop guard, which we keep
-    // permanently false so the system back gesture always routes through
-    // this confirmation flow. Using router.maybePop() here would re-check
-    // canPop and get blocked again, requiring a second tap to actually pop.
-    if (shouldPop && context.mounted) {
-      context.router.pop();
+    if (shouldPop && context.mounted) _leave(context);
+  }
+
+  /// Sai da sessão. Aberta por deeplink com o app fechado (`/daily`,
+  /// `/review`), esta é a única página da pilha: não há para onde voltar,
+  /// então vai para a Home em vez de deixar o usuário preso.
+  ///
+  /// Unconditional pop: bypasses PopScope's canPop guard, which we keep
+  /// permanently false so the system back gesture always routes through
+  /// this confirmation flow. Using router.maybePop() here would re-check
+  /// canPop and get blocked again, requiring a second tap to actually pop.
+  void _leave(BuildContext context, {bool toRoot = false}) {
+    final router = context.router;
+    if (!router.canPop(ignorePagelessRoutes: true)) {
+      unawaited(router.replacePath(AppRoutes.home));
+    } else if (toRoot) {
+      router.popUntilRoot();
+    } else {
+      router.pop();
     }
   }
 
@@ -138,6 +152,8 @@ class _QuizSessionPageState extends State<QuizSessionPage> {
               QuizSessionLoading() => const DsLoading(),
               QuizSessionEmpty() => _EmptyView(
                 message: l10n.emptyReviewMessage,
+                actionLabel: l10n.summaryFinish,
+                onAction: () => _leave(context),
               ),
               QuizSessionQuestion() => _QuestionView(
                 state: state,
@@ -152,14 +168,16 @@ class _QuizSessionPageState extends State<QuizSessionPage> {
               QuizSessionSummary() => LessonSummaryView(
                 summary: state,
                 onPrimary: () => switch (state.lesson) {
-                  null => context.router.popUntilRoot(),
-                  LessonOutcome(passed: true) => context.router.pop(),
+                  null => _leave(context, toRoot: true),
+                  LessonOutcome(passed: true) => _leave(context),
                   _ => _restart(),
                 },
-                onSecondary: () => context.router.pop(),
+                onSecondary: () => _leave(context),
               ),
               QuizSessionError(message: final message) => DsError(
                 message: message,
+                retryLabel: l10n.pathRetry,
+                onRetry: _restart,
               ),
             },
           ),
@@ -170,9 +188,18 @@ class _QuizSessionPageState extends State<QuizSessionPage> {
 }
 
 class _EmptyView extends StatelessWidget {
-  const _EmptyView({required this.message});
+  const _EmptyView({
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
 
   final String message;
+
+  /// Saída explícita: a tela não tem AppBar e o `PopScope` desativa o gesto
+  /// de voltar do iOS, então sem este botão não há como sair dela.
+  final String actionLabel;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +212,8 @@ class _EmptyView extends StatelessWidget {
             const Icon(Icons.check_circle_outline, size: 64),
             const SizedBox(height: AppSpacing.lg),
             Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: AppSpacing.lg),
+            DsButton(label: actionLabel, onPressed: onAction),
           ],
         ),
       ),

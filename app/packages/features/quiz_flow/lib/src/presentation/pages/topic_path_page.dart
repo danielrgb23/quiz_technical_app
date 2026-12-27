@@ -3,11 +3,11 @@ import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:shared/shared.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quiz_module/quiz_module.dart';
+import 'package:shared/shared.dart';
 
 import '../../l10n/generated/quiz_localizations.dart';
 import '../../routes/quiz_flow_routes.dart';

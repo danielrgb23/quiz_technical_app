@@ -18,12 +18,8 @@ class FirebaseNotificationService implements NotificationService {
     : _messaging = FirebaseMessaging.instance,
       _firestore = FirebaseFirestore.instance {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    FirebaseMessaging.onMessage.listen(
-      (m) => _controller.add(m.data),
-    );
-    FirebaseMessaging.onMessageOpenedApp.listen(
-      (m) => _controller.add(m.data),
-    );
+    FirebaseMessaging.onMessage.listen((m) => _controller.add(m.data));
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => _controller.add(m.data));
   }
 
   final FirebaseMessaging _messaging;

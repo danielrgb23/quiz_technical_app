@@ -37,7 +37,9 @@ class LoginCubit extends Cubit<LoginState> {
     // merge local (anonymous) progress into it instead of a plain login.
     final result = _authRepository.isCurrentUserAnonymous
         ? await _mergeService.loginAndMerge(email: email, password: password)
-        : await _loginUseCase(LoginParams(email: email, password: password));
+        : await _mergeService.loginAndRestore(
+            () => _loginUseCase(LoginParams(email: email, password: password)),
+          );
 
     result.when(
       success: (user) => emit(LoginState.success(user)),
@@ -59,7 +61,9 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> loginWithGoogle() async {
     emit(const LoginState.loading());
 
-    final result = await _loginWithGoogleUseCase();
+    final result = _authRepository.isCurrentUserAnonymous
+        ? await _loginWithGoogleUseCase()
+        : await _mergeService.loginAndRestore(_loginWithGoogleUseCase.call);
     // Google account already belongs to a different existing user — we
     // already have a full credential in hand, so finish signing into
     // that account (and merge) right away, no extra screen needed.

@@ -34,7 +34,7 @@ class UpdateAvatarUseCase implements UseCase<File, Profile> {
       if (authResult.isFailure) {
         return Result.failure(authResult.failureOrNull!);
       }
-      return _profileRepository.getProfile();
+      return await _profileRepository.getProfile();
     } catch (e, st) {
       return Result.failure(
         UnexpectedFailure(message: e.toString(), stackTrace: st),

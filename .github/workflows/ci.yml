@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.4 # a mesma de app/.fvmrc
+
+jobs:
+  app:
+    name: App (qualidade)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # Código gerado, l10n e firebase_options.dart não são versionados.
+      - name: Dependências, código gerado e traduções
+        run: make setup
+      - name: pubspec.lock em dia
+        run: git diff --exit-code -- pubspec.lock
+      - name: Analyze e strings fixas
+        run: make analyze
+      - name: Formatação
+        run: make format-check || { make format > /dev/null; git diff -- '*.dart'; exit 1; }
+      - name: Testes
+        run: make test
+
+  android:
+    name: Android (APK debug)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Dependências, código gerado e traduções
+        run: make setup
+      # Flavor dev, sem google-services.json nem chave de assinatura.
+      - name: Compilar APK de debug
+        run: make build-quiz-apk-debug
+
+  # Só por disparo manual, por decisão registrada em
+  # openspec/specs/ci-scope-policy. Nada aqui chama o LLM nem precisa de chave:
+  # `generate` e `run` nunca rodam em CI.
+  pipeline:
+    name: Pipeline (Python)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest
+      # O banco versionado precisa passar inteiro: rejeitada ou duplicada muda
+      # os arquivos de data/ e o diff acusa.
+      - name: Validar o banco versionado
+        run: |
+          python -m pipeline validate
+          test -z "$(git status --porcelain -- data)"

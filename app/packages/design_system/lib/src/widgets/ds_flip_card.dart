@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card com animação de flip 3D no eixo Y. Toque para alternar entre [front]
 /// e [back] — usado no flash card de explicação do quiz.

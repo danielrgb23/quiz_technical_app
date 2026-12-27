@@ -1,8 +1,7 @@
 import 'package:core/core.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quiz_module/quiz_module.dart';
 import 'package:stats_flow/stats_flow.dart';
 
@@ -22,9 +21,7 @@ void main() {
         supportedLocales: StatsLocalizations.supportedLocales,
         localizationsDelegates: [
           StatsLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         home: StatsPage(),
       ),
