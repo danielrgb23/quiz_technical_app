@@ -2,10 +2,13 @@
 
 MAKE := make
 
-# Run melos via `flutter pub run` to use Flutter's bundled Dart SDK.
-# The standalone dart SDK in PATH can't resolve Flutter packages.
+# Run melos through Flutter's bundled Dart SDK: a standalone dart SDK in PATH
+# can't resolve Flutter packages. It has to be the globally activated melos
+# (`make setup` does it): started from the workspace's own dependency it aborts
+# with "Could not find global installation of melos".
 # --no-select skips the interactive package selection prompt.
-MELOS := flutter pub run melos
+MELOS_VERSION := 6.3.3
+MELOS := flutter pub global run melos
 
 # ============================================================================
 # MonoApp - Developer Makefile
@@ -15,6 +18,7 @@ MELOS := flutter pub run melos
 
 setup: ## First-time setup: bootstrap workspace dependencies
 	@echo "=> Bootstrapping workspace..."
+	flutter pub global activate melos $(MELOS_VERSION)
 	flutter pub get
 	@$(MAKE) firebase-stub
 	@$(MAKE) gen
@@ -52,8 +56,8 @@ test: ## Run tests in all packages
 format: ## Format all Dart files
 	dart format .
 
-format-check: ## Check formatting without modifying files
-	dart format --set-exit-if-changed .
+format-check: ## Check formatting of versioned files (generated code is ignored)
+	dart format --output=none --set-exit-if-changed $$(git ls-files '*.dart')
 
 ci: analyze format-check test ## Run full CI pipeline (analyze + format check + test)
 
