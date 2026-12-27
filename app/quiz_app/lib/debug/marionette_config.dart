@@ -14,8 +14,10 @@ MarionetteConfiguration marionetteConfiguration() => MarionetteConfiguration(
   logCollector: marionetteLogCollector,
   isInteractiveElement: (element) => switch (element.widget) {
     DsButton() || DsTextField() || DsCard() || DsFlipCard() => true,
-    ButtonStyleButton() || IconButton() || InkWell() || SwitchListTile() =>
-      true,
+    ButtonStyleButton() ||
+    IconButton() ||
+    InkWell() ||
+    SwitchListTile() => true,
     _ => false,
   },
   extractText: (element) {
