@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:home_module/home_module.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeItemCard extends StatelessWidget {
   const HomeItemCard({super.key, required this.item});

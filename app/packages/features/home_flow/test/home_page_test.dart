@@ -1,10 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:core/core.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:home_flow/home_flow.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:question_bank_module/question_bank.dart';
 import 'package:quiz_module/quiz_module.dart';
@@ -65,9 +64,7 @@ void main() {
           supportedLocales: HomeLocalizations.supportedLocales,
           localizationsDelegates: const [
             HomeLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
           routerConfig: _TestRouter().config(),
         ),

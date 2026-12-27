@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paleta pastel (laranja-pêssego, creme, menta, manteiga). Textos sobre
 /// cores pastel usam os `on*` escuros para manter contraste >= 4.5:1.

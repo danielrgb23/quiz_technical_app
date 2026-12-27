@@ -49,7 +49,6 @@ class DefaultAccountMergeService implements AccountMergeService {
       _repository.signInWithFailedCredential(failure);
 
   @override
-  Future<Result<User>> loginAndRestore(
-    Future<Result<User>> Function() login,
-  ) => login();
+  Future<Result<User>> loginAndRestore(Future<Result<User>> Function() login) =>
+      login();
 }

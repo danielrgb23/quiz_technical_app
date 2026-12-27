@@ -1,8 +1,7 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quiz_flow/quiz_flow.dart';
 import 'package:quiz_module/quiz_module.dart';
 import 'package:shared/shared.dart' show FakeSoundService, SoundService;
@@ -55,9 +54,7 @@ void main() {
         supportedLocales: QuizLocalizations.supportedLocales,
         localizationsDelegates: [
           QuizLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         home: QuizSessionPage(
           mode: SessionMode.topic,

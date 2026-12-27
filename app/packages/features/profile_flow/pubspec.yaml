@@ -30,6 +30,7 @@ dependencies:
   injectable: ^2.5.0
   freezed_annotation: ^3.0.0
   image_picker: ^1.1.2
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

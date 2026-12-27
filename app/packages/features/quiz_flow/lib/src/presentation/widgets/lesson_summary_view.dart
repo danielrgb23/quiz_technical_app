@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:question_bank_module/question_bank.dart';
 import 'package:quiz_module/quiz_module.dart';
 

@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:user_profile_module/user_profile_module.dart';
 
 import '../../l10n/generated/profile_localizations.dart';
@@ -71,10 +71,7 @@ class _EditProfileFormState extends State<_EditProfileForm> {
     final router = context.router;
     final cubit = context.read<ProfileCubit>();
     await cubit.updateProfile(
-      widget.profile.copyWith(
-        phone: _phone.text.trim(),
-        bio: _bio.text.trim(),
-      ),
+      widget.profile.copyWith(phone: _phone.text.trim(), bio: _bio.text.trim()),
     );
     if (cubit.state is ProfileLoaded) await router.maybePop();
   }

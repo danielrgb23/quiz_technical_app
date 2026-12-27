@@ -1,9 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:core/core.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:profile_flow/profile_flow.dart';
 import 'package:user_profile_module/user_profile_module.dart';
@@ -64,9 +63,7 @@ void main() {
         supportedLocales: ProfileLocalizations.supportedLocales,
         localizationsDelegates: const [
           ProfileLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         routerConfig: _TestRouter().config(),
       ),
@@ -83,7 +80,10 @@ void main() {
       find.widgetWithText(TextFormField, l10n.phone),
       '81 99999-0000',
     );
-    await tester.enterText(find.widgetWithText(TextFormField, l10n.bio), 'nova');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, l10n.bio),
+      'nova',
+    );
     await tester.tap(find.text(l10n.save));
     await tester.pumpAndSettle();
 

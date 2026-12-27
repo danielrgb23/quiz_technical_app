@@ -51,9 +51,8 @@ class RealAccountMergeService implements AccountMergeService {
   /// of this same account's history (logout keeps local data): take the
   /// larger XP instead of the sum, or logging out and in would double it.
   @override
-  Future<Result<User>> loginAndRestore(
-    Future<Result<User>> Function() login,
-  ) => _mergeAround(login, combineXp: max);
+  Future<Result<User>> loginAndRestore(Future<Result<User>> Function() login) =>
+      _mergeAround(login, combineXp: max);
 
   /// Snapshots local progress, runs [doLogin], and if it succeeds merges
   /// the snapshot into whatever account was just signed into.
