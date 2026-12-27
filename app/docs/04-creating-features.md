@@ -19,7 +19,7 @@ version: 0.1.0
 
 environment:
   sdk: ^3.10.0
-  flutter: ">=3.38.0"
+  flutter: ">=3.47.0"
 
 resolution: workspace
 
@@ -38,6 +38,7 @@ dependencies:
   flutter_bloc: ^9.1.0
   get_it: ^8.0.3
   injectable: ^2.5.0
+  material_ui: ^1.14.0
   freezed_annotation: ^3.0.0
 
 dev_dependencies:
@@ -98,9 +99,9 @@ class OrdersCubit extends Cubit<OrdersState> {
 import 'package:auto_route/auto_route.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../bloc/orders_cubit.dart';
 

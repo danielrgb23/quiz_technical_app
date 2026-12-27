@@ -19,7 +19,7 @@ version: 0.1.0
 
 environment:
   sdk: ^3.10.0
-  flutter: ">=3.38.0"
+  flutter: ">=3.47.0"
 
 resolution: workspace
 
