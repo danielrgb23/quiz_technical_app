@@ -273,4 +273,44 @@ void main() {
       expect(flaggedRemote.received, ['q2']);
     });
   });
+
+  group('fila com o app já online', () {
+    late FakeProgressRemoteDataSource progressRemote;
+    late FakeFlaggedRemoteDataSource flaggedRemote;
+    late ProgressSyncQueue queue;
+
+    setUp(() {
+      progressRemote = FakeProgressRemoteDataSource();
+      flaggedRemote = FakeFlaggedRemoteDataSource();
+      queue = ProgressSyncQueue(
+        db,
+        progressRemote,
+        flaggedRemote,
+        FakeStatsRemoteDataSource(),
+        StaticConnectivityProvider(online: true),
+      );
+    });
+
+    tearDown(() => queue.stop());
+
+    test('escrita nova sobe sem esperar troca de rede ou reinício', () async {
+      final repo = ProgressRepositoryImpl(db);
+      queue.start();
+      await pumpEventQueue();
+
+      await repo.save(const QuestionProgress(questionId: 'q1'));
+      await repo.save(const QuestionProgress(questionId: 'q2'));
+      await pumpEventQueue(times: 200);
+
+      expect(progressRemote.received.map((p) => p.questionId), ['q1', 'q2']);
+    });
+
+    test('drains simultâneos não enviam o mesmo item duas vezes', () async {
+      await QuestionReportRepositoryImpl(db).reportQuestion('q1');
+
+      await Future.wait([queue.drain(), queue.drain()]);
+
+      expect(flaggedRemote.received, ['q1']);
+    });
+  });
 }
