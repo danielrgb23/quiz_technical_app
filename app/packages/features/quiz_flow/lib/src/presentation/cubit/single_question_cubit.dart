@@ -16,6 +16,8 @@ class SingleQuestionCubit extends Cubit<SingleQuestionState> {
   final QuestionRepository _questionRepository;
   final AnswerQuestionUseCase _answerQuestionUseCase;
 
+  bool _confirming = false;
+
   Future<void> load(String id) async {
     emit(const SingleQuestionState.loading());
     final result = await _questionRepository.getById(id);
@@ -40,15 +42,23 @@ class SingleQuestionCubit extends Cubit<SingleQuestionState> {
 
   Future<void> confirm() async {
     final current = state;
-    if (current is! SingleQuestionLoaded || current.selectedIndex == null) {
+    if (_confirming ||
+        current is! SingleQuestionLoaded ||
+        current.selectedIndex == null ||
+        current.answer != null) {
       return;
     }
+    _confirming = true;
     final result = await _answerQuestionUseCase.call(
       question: current.question,
       selectedIndex: current.selectedIndex!,
       elapsedMs: 0,
     );
-    if (result.isFailure) return;
+    _confirming = false;
+    if (result.isFailure) {
+      emit(SingleQuestionState.error(result.failureOrNull!.message));
+      return;
+    }
     emit(current.copyWith(answer: result.dataOrNull));
   }
 }

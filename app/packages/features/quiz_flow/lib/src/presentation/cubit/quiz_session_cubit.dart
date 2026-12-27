@@ -36,6 +36,11 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   int _streakDays = 0;
   DateTime? _questionStartedAt;
 
+  /// Há uma intenção assíncrona em andamento. Sem isso, um toque duplo em
+  /// "Confirmar" gravava a resposta duas vezes (e avançava a repetição
+  /// espaçada) e um toque duplo no último "Entendi" somava o XP em dobro.
+  bool _busy = false;
+
   QuizSession? get session => _session;
 
   Future<void> start({
@@ -82,7 +87,9 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
     emit(current.copyWith(selectedIndex: index));
   }
 
-  Future<void> confirm() async {
+  Future<void> confirm() => _exclusive(_confirm);
+
+  Future<void> _confirm() async {
     final current = state;
     final session = _session;
     if (current is! QuizSessionQuestion ||
@@ -132,9 +139,11 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
   }
 
   /// Chamado pelo botão "entendi" (erro) ou automaticamente após acerto.
-  Future<void> acknowledgeFeedback() async {
+  Future<void> acknowledgeFeedback() => _exclusive(_acknowledgeFeedback);
+
+  Future<void> _acknowledgeFeedback() async {
     final session = _session;
-    if (session == null) return;
+    if (session == null || state is! QuizSessionFeedback) return;
 
     final nextSession = session.copyWith(
       currentIndex: session.currentIndex + 1,
@@ -226,6 +235,16 @@ class QuizSessionCubit extends Cubit<QuizSessionState> {
         parameters: {'id': current.current.id},
       ),
     );
+  }
+
+  Future<void> _exclusive(Future<void> Function() action) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await action();
+    } finally {
+      _busy = false;
+    }
   }
 
   void _emitCurrentQuestion() {
