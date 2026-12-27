@@ -22,4 +22,5 @@ O flavor `dev` não fala com o Firebase. O que segue vale para `stg` e `prod`.
 ## Limitação conhecida
 
 Sair da conta não apaga o progresso do aparelho. Se outra pessoa entrar com outra conta no mesmo aparelho,
-verá o progresso local anterior e ele será mesclado à conta dela.
+verá o progresso local anterior e, se o XP local for maior que o da conta dela, ele prevalece. Respostas que
+ainda estavam na fila de envio também sobem para a conta nova.

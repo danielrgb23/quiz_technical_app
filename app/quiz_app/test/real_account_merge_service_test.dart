@@ -97,6 +97,21 @@ void main() {
     expect(savedStats().xpTotal, 500);
   });
 
+  test('sem convidado, respostas locais não são regravadas na conta', () async {
+    localXp(0);
+    when(progress.getAll).thenAnswer(
+      (_) async => Result.success([
+        QuestionProgress(questionId: 'q1', lastSeenAt: yesterday),
+        QuestionProgress(questionId: 'só-local', lastSeenAt: yesterday),
+      ]),
+    );
+
+    await service.loginAndRestore(() async => Result.success(user));
+
+    // q1 local é mais recente que a remota; nada precisa ser gravado.
+    verifyNever(() => progress.save(any()));
+  });
+
   test('convidado que entra em conta existente soma os XPs', () async {
     localXp(30);
 

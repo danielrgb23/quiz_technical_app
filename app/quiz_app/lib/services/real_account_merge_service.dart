@@ -50,15 +50,18 @@ class RealAccountMergeService implements AccountMergeService {
   /// No guest session here, so whatever is on the device may well be a copy
   /// of this same account's history (logout keeps local data): take the
   /// larger XP instead of the sum, or logging out and in would double it.
+  /// Local answers are not saved again either: this account's own are already
+  /// in the sync queue, and another account's must not be copied into it.
   @override
   Future<Result<User>> loginAndRestore(Future<Result<User>> Function() login) =>
-      _mergeAround(login, combineXp: max);
+      _mergeAround(login, combineXp: max, resaveLocal: false);
 
   /// Snapshots local progress, runs [doLogin], and if it succeeds merges
   /// the snapshot into whatever account was just signed into.
   Future<Result<User>> _mergeAround(
     Future<Result<User>> Function() doLogin, {
     int Function(int local, int remote) combineXp = _sum,
+    bool resaveLocal = true,
   }) async {
     final localProgress =
         (await _progressRepository.getAll()).dataOrNull ?? const [];
@@ -72,7 +75,11 @@ class RealAccountMergeService implements AccountMergeService {
 
     try {
       final remote = await _progressReader.fetchAll(uid);
-      await _mergePerQuestion(localProgress, remote.perQuestion);
+      await _mergePerQuestion(
+        localProgress,
+        remote.perQuestion,
+        resaveLocal: resaveLocal,
+      );
       final streak = _newerStreakWins(localStats, remote);
       await _setRawLocalStats(
         RawLocalStats(
@@ -99,15 +106,20 @@ class RealAccountMergeService implements AccountMergeService {
 
   Future<void> _mergePerQuestion(
     List<QuestionProgress> local,
-    List<QuestionProgress> remote,
-  ) async {
+    List<QuestionProgress> remote, {
+    required bool resaveLocal,
+  }) async {
     final merged = <String, QuestionProgress>{
       for (final p in remote) p.questionId: p,
     };
     for (final p in local) {
       final existing = merged[p.questionId];
       if (existing == null || _isAfter(p.lastSeenAt, existing.lastSeenAt)) {
-        merged[p.questionId] = p;
+        if (resaveLocal) {
+          merged[p.questionId] = p;
+        } else {
+          merged.remove(p.questionId);
+        }
       }
     }
     for (final p in merged.values) {
