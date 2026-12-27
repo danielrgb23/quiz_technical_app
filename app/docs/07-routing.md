@@ -64,7 +64,7 @@ class HomePage extends StatelessWidget { ... }
 The app router imports all features and defines the complete route tree:
 
 ```dart
-// apps/app_boilerplate/lib/app_router.dart
+// quiz_app/lib/app_router.dart
 import 'package:auto_route/auto_route.dart';
 import 'package:core/core.dart';
 import 'package:auth_flow/auth_flow.dart';

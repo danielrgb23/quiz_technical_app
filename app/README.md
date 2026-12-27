@@ -6,15 +6,15 @@ packages, following clean architecture.
 
 The workspace was originally generated from the white-label
 [`prodevcom/flutter-mono-repo`](https://github.com/prodevcom/flutter-mono-repo) boilerplate
-(MIT). The multi-app/white-label machinery (`create_app.sh`, generating new client apps) is
-kept for reference below since it still works, but this project only ships one app: `quiz_app`.
+(MIT). This project only ships one app, `quiz_app`; the white-label generator (`create_app.sh`)
+is a leftover that no longer runs here, because its `apps/app_boilerplate` template was removed.
 
 ## Tech Stack
 
 | Category | Tool | Version |
 |---|---|---|
-| Framework | Flutter | 3.38+ |
-| Monorepo | Melos | 7+ |
+| Framework | Flutter | 3.50.4 (`.fvmrc`) |
+| Monorepo | Melos | 6.3 |
 | Routing | auto_route | 11 |
 | DI | get_it + injectable | 8 / 2.5 |
 | State | Bloc / Cubit | 9.1 |
@@ -54,9 +54,8 @@ app/
 
 ### Prerequisites
 
-- Flutter SDK 3.38+
-- Dart SDK 3.10+
-- Melos (`dart pub global activate melos`) — optional, `make` already wraps it
+- Flutter 3.50.4 (pinned in `.fvmrc`), which bundles Dart 3.14.4
+- Melos: `make setup` activates the right version for you
 
 ### First Run
 
@@ -76,13 +75,13 @@ make run-quiz-prod   # prod flavor
 
 ### VS Code
 
-Open the project in VS Code and use the pre-configured launch configurations in `.vscode/launch.json`. Press F5 and select the desired flavor.
+Point the launch configuration at `quiz_app/lib/main_dev.dart` with `--flavor dev --dart-define-from-file=env/dev.json`.
 
 ## Common Commands
 
 | Command | Description |
 |---|---|
-| `make setup` | First-time setup (install + bootstrap + gen + l10n) |
+| `make setup` | First-time setup (melos + pub get + codegen + l10n) |
 | `make gen` | Run build_runner in all packages (sequential) |
 | `make gen-clean` | Clean caches and regenerate everything |
 | `make l10n` | Generate localization files |
@@ -92,17 +91,6 @@ Open the project in VS Code and use the pre-configured launch configurations in 
 | `make clean` | Flutter clean all packages |
 | `make clean-all` | Deep clean (remove all generated code) |
 | `make help` | Show all available commands |
-
-## Creating a New Client App (unused white-label tooling)
-
-Inherited from the boilerplate; not part of this product, but kept working in case the
-white-label flow is ever needed again:
-
-```bash
-make create-app NAME=client_acme DISPLAY="Acme Corp" BUNDLE=com.acme.app
-```
-
-See [docs/05-creating-client-apps.md](docs/05-creating-client-apps.md) for details.
 
 ## Flavors
 
@@ -141,7 +129,7 @@ See [docs/02-architecture.md](docs/02-architecture.md) for the full architecture
 | [02 - Architecture](docs/02-architecture.md) | Clean architecture, layers, dependency graph |
 | [03 - Creating Modules](docs/03-creating-modules.md) | Step-by-step guide to create a new domain module |
 | [04 - Creating Features](docs/04-creating-features.md) | Step-by-step guide to create a new feature |
-| [05 - Creating Client Apps](docs/05-creating-client-apps.md) | White-label app generation |
+| [05 - Creating Client Apps](docs/05-creating-client-apps.md) | White-label generation (historical, not usable here) |
 | [06 - Dependency Injection](docs/06-dependency-injection.md) | DI setup, environments, micro-packages |
 | [07 - Routing](docs/07-routing.md) | Auto route, AppRoutes, navigation patterns |
 | [08 - Internationalization](docs/08-internationalization.md) | i18n with intl + ARB files |
@@ -149,9 +137,9 @@ See [docs/02-architecture.md](docs/02-architecture.md) for the full architecture
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE). Base workspace architecture adapted
-from [prodevcom/flutter-mono-repo](https://github.com/prodevcom/flutter-mono-repo) by Marcelo
-Mussi (MIT).
+The base workspace comes from [prodevcom/flutter-mono-repo](https://github.com/prodevcom/flutter-mono-repo)
+by Marcelo Mussi, under the [MIT License](LICENSE). Notices for everything else are in
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 See the [root README](../README.md) for the full picture of this project, including the
 question-generation pipeline that feeds this app.

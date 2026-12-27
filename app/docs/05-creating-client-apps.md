@@ -1,5 +1,8 @@
 # 05 - Creating Client Apps
 
+> **Historical.** Inherited from the boilerplate. `create_app.sh` needs the `apps/app_boilerplate` template,
+> which this repo does not have, so the steps below do not work here.
+
 Client apps are white-label instances generated from the `app_boilerplate`. Each client gets its own branding, theme, translations, and configuration.
 
 ## Generating a New Client App

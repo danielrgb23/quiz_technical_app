@@ -60,7 +60,7 @@ output-dir: lib/src/l10n/generated
 ### 3. App Composes All Delegates
 
 ```dart
-// apps/app_boilerplate/lib/app.dart
+// quiz_app/lib/app.dart
 MaterialApp.router(
   localizationsDelegates: const [
     AppLocalizations.delegate,
