@@ -272,7 +272,7 @@ workspace:
 
 ```bash
 make bootstrap
-cd packages/modules/orders && dart run build_runner build --delete-conflicting-outputs
+cd packages/modules/orders && dart run build_runner build
 ```
 
 ## Step 13: Integrate into the App

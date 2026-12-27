@@ -15,9 +15,13 @@ ide:
 
 scripts:
   gen:
-    run: dart run build_runner build --delete-conflicting-outputs
+    run: dart run build_runner build
     exec:
       concurrency: 1
+      # Sem isto a ordem é alfabética: quiz_app gerava antes de quiz_flow e
+      # stats_flow, e em clone limpo o injectable falhava com "FormatException:
+      # Not an instance of Type" (os *PackageModule ainda não existiam).
+      orderDependents: true
     packageFilters:
       dependsOn: build_runner
     description: Run build_runner in all packages
