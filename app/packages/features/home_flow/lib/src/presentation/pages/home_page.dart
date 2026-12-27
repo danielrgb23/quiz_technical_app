@@ -97,6 +97,15 @@ class _DashboardBody extends StatelessWidget {
   final int xpTotal;
   final HomeLocalizations l10n;
 
+  /// Abre [path] e recarrega o painel na volta: qualquer sessão (trilha,
+  /// desafio diário ou revisão) muda XP e streak.
+  Future<void> _openAndRefresh(BuildContext context, String path) async {
+    await context.router.pushPath(path);
+    if (context.mounted) {
+      unawaited(context.read<HomeCubit>().loadDashboard());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -111,7 +120,7 @@ class _DashboardBody extends StatelessWidget {
                 label: l10n.dailyChallengeCta,
                 icon: Icons.today_rounded,
                 color: AppColors.secondary,
-                onTap: () => context.router.pushPath(AppRoutes.daily),
+                onTap: () => _openAndRefresh(context, AppRoutes.daily),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -120,7 +129,7 @@ class _DashboardBody extends StatelessWidget {
                 label: l10n.reviewCta,
                 icon: Icons.replay_circle_filled_rounded,
                 color: AppColors.lilac,
-                onTap: () => context.router.pushPath(AppRoutes.review),
+                onTap: () => _openAndRefresh(context, AppRoutes.review),
               ),
             ),
           ],
@@ -147,12 +156,8 @@ class _DashboardBody extends StatelessWidget {
                 index: i,
                 progress: paths[topic],
                 l10n: l10n,
-                onTap: () async {
-                  await context.router.pushPath(AppRoutes.quizTopicPath(topic));
-                  if (context.mounted) {
-                    unawaited(context.read<HomeCubit>().loadDashboard());
-                  }
-                },
+                onTap: () =>
+                    _openAndRefresh(context, AppRoutes.quizTopicPath(topic)),
               ),
             ),
       ],
